@@ -36,7 +36,9 @@ add_executable(${CMAKE_PROJECT_NAME}
         Core/Src/callback1.cpp
         Core/Inc/callback1.h
         Core/Src/M3508_Motor.cpp
-        Core/Inc/M3508_Motor.h)
+        Core/Inc/M3508_Motor.h
+        Core/Inc/PID.h
+)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
