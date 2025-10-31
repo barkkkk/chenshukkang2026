@@ -46,6 +46,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+uint8_t stop_flag = 1;
+
 uint32_t ticks_last = 0;
 float state_last = 0;
 uint32_t count =0;

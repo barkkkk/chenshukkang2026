@@ -6,6 +6,7 @@
 #define CSK1_PID_H
 #include "main.h"
 
+float LimitMax(float input,float max);
 
 class PID {
 public:

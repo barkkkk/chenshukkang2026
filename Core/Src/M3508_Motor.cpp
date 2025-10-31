@@ -4,8 +4,21 @@
 
 #include "main.h"
 #include "M3508_Motor.h"
+extern uint8_t stop_flag;
 
-M3508_Motor Motor(19.2f);
+float ratio = 19.2;
+
+M3508_Motor::M3508_Motor(const float ratio) : ratio_(ratio), spid_(1.7f, 0.6f, 40.f, 15.0f, 35.0f, 0.1f),
+                                              ppid_(0.7f, 0.f, 56.f, 1.0f, 2.5f, 0.06f) {
+    control_method_= POSITION_SPEED;
+    target_angle_ = 0.f;
+    feedforward_speed_ = 0.f;
+    feedforward_intensity_ = 0.f;
+    target_speed_ = 0.f;
+    output_intensity_ = 0.f;
+    spid_.reset();
+    ppid_.reset();
+}
 
 float linearMapping(int in, int in_min, int in_max, float out_min, float out_max) {
     if (in_min == in_max) {

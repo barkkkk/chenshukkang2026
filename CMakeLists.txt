@@ -38,6 +38,7 @@ add_executable(${CMAKE_PROJECT_NAME}
         Core/Src/M3508_Motor.cpp
         Core/Inc/M3508_Motor.h
         Core/Inc/PID.h
+        Core/Src/PID.cpp
 )
 
 # Add STM32CubeMX generated sources
