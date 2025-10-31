@@ -1,6 +1,7 @@
 --cpu=Cortex-M4.fp.sp
 "csk1\startup_stm32f427xx.o"
 "csk1\callback1.o"
+"csk1\m3508_motor.o"
 "csk1\main.o"
 "csk1\gpio.o"
 "csk1\can.o"
@@ -8,7 +9,7 @@
 "csk1\usart.o"
 "csk1\stm32f4xx_it.o"
 "csk1\stm32f4xx_hal_msp.o"
-"csk1\m3508_motor.o"
+"csk1\pid.o"
 "csk1\stm32f4xx_hal_can.o"
 "csk1\stm32f4xx_hal_rcc.o"
 "csk1\stm32f4xx_hal_rcc_ex.o"

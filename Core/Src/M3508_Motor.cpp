@@ -110,3 +110,4 @@ void M3508_Motor::handle() {
     HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, &transmit_box);
     }
 }
+M3508_Motor Motor(ratio);
