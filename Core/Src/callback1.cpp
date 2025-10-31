@@ -16,10 +16,39 @@ extern uint8_t rx_msg[4];
 extern uint8_t rx_data[8];
 extern uint8_t tx_data[8];
 extern CAN_RxHeaderTypeDef rx_header;
-extern CAN_TxHeaderTypeDef tx_header;
-extern uint32_t transmit_box;
 extern uint32_t count;
 extern M3508_Motor Motor;
+extern uint8_t stop_flag;
+
+
+
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
+    if (htim->Instance == htim6.Instance){
+        if (stop_flag) {
+            Motor.SetPosition(Motor.target_speed_,0.f,0.f);
+        }
+        Motor.handle();
+    }
+}
+
+void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan) {
+    if (hcan->Instance == CAN1) {
+        count++;
+        HAL_CAN_GetRxMessage(&hcan1,CAN_RX_FIFO0, &rx_header,rx_data);
+        Motor.canRxMsgCallback(rx_data);
+    }
+}
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin) {
+    switch (GPIO_Pin) {
+        case GPIO_PIN_2: {
+            stop_flag = !stop_flag;
+            break;
+        }
+        default: {
+        }
+    }
+}
 
 
 // float linearMapping(int in, int in_min, int in_max, float out_min, float out_max) {
@@ -67,23 +96,6 @@ extern M3508_Motor Motor;
 //         temp_ = rx_data[6];
 //     };
 // };
-
-
-
-
-void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan) {
-    if (hcan->Instance == CAN1) {
-        count++;
-        HAL_CAN_GetRxMessage(&hcan1,CAN_RX_FIFO0, &rx_header,rx_data);
-        Motor.canRxMsgCallback(rx_data);
-    }
-}
-
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim) {
-    if (htim->Instance == htim6.Instance){
-        HAL_CAN_AddTxMessage(&hcan1,&tx_header,tx_data,&transmit_box);
-    }
-}
 
 
 

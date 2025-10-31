@@ -130,12 +130,11 @@ int main(void)
 
   HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_2);
   uint8_t tx_msg[] = "RoboMaster";
+
   HAL_UART_Receive_IT(&huart7, rx_msg, 1);
 
   HAL_CAN_ConfigFilter(&hcan1,&filter_config);
-
   HAL_CAN_Start(&hcan1);
-
   HAL_CAN_ActivateNotification(&hcan1, CAN_IT_RX_FIFO0_MSG_PENDING);
 
 

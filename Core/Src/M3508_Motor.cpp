@@ -4,9 +4,13 @@
 
 #include "main.h"
 #include "M3508_Motor.h"
+#include "PID.h"
+#include <can.h>
 #include <cmath>
 extern uint8_t stop_flag;
 extern uint32_t transmit_box;
+extern uint8_t tx_data[8];
+extern CAN_TxHeaderTypeDef tx_header;
 
 float ratio = 19.2;
 
@@ -86,6 +90,7 @@ void M3508_Motor::handle() {
         case POSITION_SPEED: {
             target_speed_ = ppid_.calc(target_angle_,fdb_angle_) + feedforward_speed_;
             output_intensity_ = spid_.calc(target_speed_,rotate_speed_) + feedforward_intensity_;
+            break;
         }
         case SPEED: {
             output_intensity_ = spid_.calc(target_speed_,rotate_speed_) + feedforward_intensity_;
@@ -96,8 +101,12 @@ void M3508_Motor::handle() {
         }
     }
     output_intensity_ = clamp<int16_t>(static_cast<int16_t>(output_intensity_), -16384, 16384);
-
     if (stop_flag  || fabsf(rotate_speed_) > 6000) {
         output_intensity_ = 0.f;
+    uint8_t high_byte = static_cast<int16_t>(output_intensity_) >> 8;
+    uint8_t low_byte = static_cast<int16_t>(output_intensity_) & 0x00FF;
+    tx_data[0] = tx_data[2] = tx_data[4] = tx_data[6] = high_byte;
+    tx_data[1] = tx_data[3] = tx_data[5] = tx_data[7] = low_byte;
+    HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, &transmit_box);
     }
 }

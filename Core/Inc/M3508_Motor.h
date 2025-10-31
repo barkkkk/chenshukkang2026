@@ -8,10 +8,6 @@
 
 class M3508_Motor {
 private:
-    PID spid_, ppid_;
-    float target_angle_, fdb_angle_{};
-    float target_speed_, fdb_speed_{}, feedforward_speed_;
-    float feedforward_intensity_, output_intensity_;
     enum {
         TORQUE,
         SPEED,
@@ -30,6 +26,10 @@ private:
     float temp_ = 0.f;
 
 public:
+    PID spid_, ppid_;
+    float target_angle_, fdb_angle_{};
+    float target_speed_, fdb_speed_{}, feedforward_speed_;
+    float feedforward_intensity_, output_intensity_;
     explicit M3508_Motor(float ratio);
     void canRxMsgCallback(const uint8_t rx_data[8]);
     void handle();
