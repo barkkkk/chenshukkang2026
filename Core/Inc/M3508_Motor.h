@@ -36,7 +36,7 @@ public:
     void SetPosition(float target_position, float feedforward_speed, float feedforward_intensity);
     void SetSpeed(float target_speed, float feedforward_intensity);
     void SetIntensity(float intensity);
-    void feedforwardcontrol(float current_angle);
+    float feedforwardcontrol(float current_angle);
 };
 
 #endif //CSK1_CAL_MINMAX_H

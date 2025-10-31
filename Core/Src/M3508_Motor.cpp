@@ -4,7 +4,9 @@
 
 #include "main.h"
 #include "M3508_Motor.h"
+#include <cmath>
 extern uint8_t stop_flag;
+extern uint32_t transmit_box;
 
 float ratio = 19.2;
 
@@ -27,6 +29,12 @@ float linearMapping(int in, int in_min, int in_max, float out_min, float out_max
     return out_min + (out_max - out_min) * (in - in_min) / (in_max - in_min);
 };
 
+template<class T>
+T clamp(const T& value, const T& min, const T& max) {
+    return value < min ? min : (value > max ? max : value);
+}
+
+
 void M3508_Motor::canRxMsgCallback(const uint8_t rx_data[8]) {
     int ecd_angle = (rx_data[0] << 8) | rx_data[1];
     ecd_angle_ = linearMapping(ecd_angle,0,8191,0.0,360.0);
@@ -48,3 +56,48 @@ void M3508_Motor::canRxMsgCallback(const uint8_t rx_data[8]) {
 
     temp_ = rx_data[6];
 };
+
+
+void M3508_Motor::SetPosition(float target_position, float feedforward_speed, float feedforward_intensity) {
+    target_angle_ = target_position;
+    feedforward_speed_ = feedforward_speed;
+    feedforward_intensity_ = feedforward_intensity;
+};
+
+void M3508_Motor::SetSpeed(float target_speed, float feedforward_intensity) {
+    target_speed_ = target_speed;
+    feedforward_intensity_ = feedforward_intensity;
+};
+
+void M3508_Motor::SetIntensity(float intensity) {
+    output_intensity_ = intensity;
+};
+
+float M3508_Motor::feedforwardcontrol(float current_angle) {
+    float torque = 0.5f * 9.8 * 0.05524 * cosf((current_angle - 90) * 3.1415 / 180);
+    float current = torque / 3 * 8;
+    return current * 16384 / 20;
+}
+
+
+void M3508_Motor::handle() {
+    feedforward_intensity_ = feedforwardcontrol(fdb_angle_);
+    switch (control_method_) {
+        case POSITION_SPEED: {
+            target_speed_ = ppid_.calc(target_angle_,fdb_angle_) + feedforward_speed_;
+            output_intensity_ = spid_.calc(target_speed_,rotate_speed_) + feedforward_intensity_;
+        }
+        case SPEED: {
+            output_intensity_ = spid_.calc(target_speed_,rotate_speed_) + feedforward_intensity_;
+            break;
+        }
+        case TORQUE: {
+            break;
+        }
+    }
+    output_intensity_ = clamp<int16_t>(static_cast<int16_t>(output_intensity_), -16384, 16384);
+
+    if (stop_flag  || fabsf(rotate_speed_) > 6000) {
+        output_intensity_ = 0.f;
+    }
+}
